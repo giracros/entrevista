@@ -1,0 +1,80 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+    branches: [master, main, develop]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      # 1. Checkout del código
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      # 2. Setup Node.js
+      - name: 🔧 Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      # 3. Instalar dependencias
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      # 4. Ejecutar ESLint
+      - name: 🔍 Run ESLint
+        run: npm run lint
+        continue-on-error: false
+
+      # 5. Verificar formato con Prettier
+      - name: 🎨 Check Prettier formatting
+        run: npm run format:check
+        continue-on-error: false
+
+      # 6. Instalar Playwright
+      - name: 🎭 Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      # 7. Ejecutar tests
+      - name: ✅ Run Playwright tests
+        run: npm test
+
+      # 8. Upload del reporte en caso de fallo
+      - name: 📊 Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.node-version }}
+          path: playwright-report/
+          retention-days: 30
+
+      # 9. Upload de videos en caso de fallo
+      - name: 📹 Upload test videos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-videos-${{ matrix.node-version }}
+          path: test-results/
+          retention-days: 7
+
+  # Job separado para verificación final
+  status-check:
+    name: ✅ All checks passed
+    runs-on: ubuntu-latest
+    needs: [lint-and-test]
+    if: always()
+    steps:
+      - name: Verify all jobs passed
+        if: needs.lint-and-test.result != 'success'
+        run: exit 1
+      - name: 🎉 Success!
+        run: echo "All checks passed successfully!"

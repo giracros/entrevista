@@ -1,0 +1,38 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "📝 Validating commit message..."
+
+# Get the commit message
+COMMIT_MSG=$(cat "$1")
+
+# Color codes
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+# Commit message pattern: type(scope?): subject
+# Valid types: feat, fix, docs, style, refactor, test, chore, ci
+PATTERN="^(feat|fix|docs|style|refactor|test|chore|ci)(\(.+\))?!?: .{1,}"
+
+if ! echo "$COMMIT_MSG" | grep -qE "$PATTERN"; then
+  echo "${RED}❌ Commit message does not follow the conventional commits format${NC}"
+  echo ""
+  echo "${YELLOW}Valid formats:${NC}"
+  echo "  feat: Add new feature"
+  echo "  feat(scope): Add new feature"
+  echo "  fix(scope): Fix a bug"
+  echo "  docs: Update documentation"
+  echo "  style: Code style changes"
+  echo "  refactor: Code refactoring"
+  echo "  test: Add or update tests"
+  echo "  chore: Maintenance tasks"
+  echo "  ci: CI/CD changes"
+  echo ""
+  echo "${YELLOW}Your message:${NC}"
+  echo "$COMMIT_MSG"
+  exit 1
+fi
+
+echo "${GREEN}✅ Commit message is valid${NC}"
