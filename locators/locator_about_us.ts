@@ -1,4 +1,4 @@
-const aboutUsLocators = {
+export const aboutUsLocators = {
   aboutUsLink: {
     role: 'link',
     name: 'About Us',
@@ -6,5 +6,3 @@ const aboutUsLocators = {
   },
   pageContent: '#page-content',
 };
-
-module.exports = { aboutUsLocators };
