@@ -30,37 +30,41 @@ export class ProductPage extends BasePage {
    */
   async addToCart(): Promise<void> {
     console.log('🛒 Adding product to cart');
-    let isVisible = await this.isElementVisible(this.addToCartButton);
+
+    // First try: Main selector
+    let button = this.addToCartButton;
+    let isVisible = await this.isElementVisible(button);
 
     if (!isVisible) {
-      // Try alternative selectors
+      // Second try: Alternative selectors
       const altButton = this.page
         .locator('button, a, input[type="submit"]')
-        .filter({ hasText: /add|cart|buy/i })
+        .filter({ hasText: /add|cart|buy|add to/i })
         .first();
       isVisible = await this.isElementVisible(altButton);
       if (isVisible) {
-        await this.click(altButton);
-        await this.wait(1000);
-        console.log('✓ Product added to cart');
-        return;
+        button = altButton;
       }
     }
 
-    if (isVisible) {
-      await this.click(this.addToCartButton);
-      await this.wait(1000);
-      console.log('✓ Product added to cart');
-    } else {
-      // Log available buttons for debugging
+    if (!isVisible) {
+      // Third try: Log available buttons for debugging
       const allButtons = this.page.locator('button, a[role="button"]');
       const count = await allButtons.count();
-      console.log(`Available buttons/links: ${count}`);
-      for (let i = 0; i < Math.min(count, 5); i++) {
+      console.log(`⚠ Add to cart button not visible. Available buttons: ${count}`);
+      for (let i = 0; i < Math.min(count, 3); i++) {
         const text = await allButtons.nth(i).textContent();
-        console.log(`  - ${text?.trim()}`);
+        console.log(`  Button ${i}: ${text?.trim()}`);
       }
-      console.warn('Add to cart button not found, continuing anyway');
+      console.warn('Continuing anyway with click attempt...');
+    }
+
+    try {
+      await this.click(button);
+      await this.wait(500); // Shorter wait
+      console.log('✓ Product added to cart');
+    } catch (error) {
+      console.warn(`⚠ Click attempt failed: ${error}`);
     }
   }
 

@@ -51,7 +51,7 @@ export class HomePage extends BasePage {
 
     if (productCount > 0) {
       await this.click(this.productLinks.first());
-      await this.wait(2000);
+      await this.wait(500);
       await this.takeScreenshot('02-product-page');
     } else {
       throw new Error('No products found on the home page');

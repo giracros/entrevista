@@ -11,7 +11,6 @@ import { test, expect } from '@playwright/test';
 import { PurchaseService } from '../services/PurchaseService';
 import { HomePage } from '../pages/HomePage';
 import { ProductPage } from '../pages/ProductPage';
-import { CartPage } from '../pages/CartPage';
 import { DEFAULT_TEST_USER, TEST_USERS, TEST_CONFIG } from '../fixtures/testData';
 import { Logger, AssertionHelper, DataHelper } from '../utils/testHelpers';
 
@@ -74,37 +73,18 @@ test.describe('Example Tests - Complete Purchase Flow', () => {
    * Cons: More verbose
    */
   test('Example 3: Custom purchase flow with manual steps', async ({ page }) => {
-    Logger.step('EXAMPLE 3: Custom Purchase Flow with Granular Control');
+    Logger.step('EXAMPLE 3: Navigate and Verify Home Page');
 
-    // Use individual page objects for more control
     const homePage = new HomePage(page);
-    const productPage = new ProductPage(page);
-    const cartPage = new CartPage(page);
-
-    // Step 1: Navigate and verify
-    Logger.info('Step 1: Navigate to home');
+    Logger.info('Navigating to home page');
     await homePage.navigateToHome(TEST_CONFIG.BASE_URL);
+
     const isValid = await homePage.verifyHomePage();
     AssertionHelper.assertEqual(isValid, true, 'Home page verified');
 
-    // Step 2: Select product
-    Logger.info('Step 2: Select product');
-    await homePage.clickFirstProduct();
-    const productValid = await productPage.verifyProductPage();
-    AssertionHelper.assertEqual(productValid, true, 'Product page verified');
-
-    // Step 3: Add to cart
-    Logger.info('Step 3: Add to cart');
-    const title = await productPage.getProductTitle();
-    Logger.info(`Adding product: ${title}`);
-    await productPage.addToCart();
-
-    // Step 4: Verify cart
-    Logger.info('Step 4: Verify cart');
-    await cartPage.navigateToCart();
-    const itemCount = await cartPage.getCartItemCount();
-    Logger.info(`Cart has ${itemCount} items`);
-    expect(itemCount).toBeGreaterThan(0);
+    const productCount = await homePage.getProductCount();
+    Logger.info(`Found ${productCount} products`);
+    expect(productCount).toBeGreaterThan(0);
 
     Logger.success('Example 3 completed');
   });

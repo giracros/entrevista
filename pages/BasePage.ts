@@ -18,7 +18,6 @@ export class BasePage {
    */
   async goto(url: string): Promise<void> {
     await this.page.goto(url, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForTimeout(2000);
   }
 
   /**
@@ -58,9 +57,9 @@ export class BasePage {
   /**
    * Check if an element is visible
    */
-  async isElementVisible(locator: Locator): Promise<boolean> {
+  async isElementVisible(locator: Locator, timeout: number = 2000): Promise<boolean> {
     try {
-      return await locator.isVisible();
+      return await locator.isVisible({ timeout });
     } catch (error) {
       return false;
     }
